@@ -43,12 +43,138 @@
 
     vehicleTemplates: [
       {
+        id: "toyota-camry-20",
+        label: "丰田 凯美瑞 Camry 2.0L（汽油）",
+        brand: "Toyota",
+        model: "Camry 凯美瑞 2.0L",
+        fuel: "petrol",
+        engineCc: 1987,
+        horsepower: 173
+      },
+      {
+        id: "toyota-camry-25",
+        label: "丰田 凯美瑞 Camry 2.5L（汽油）",
+        brand: "Toyota",
+        model: "Camry 凯美瑞 2.5L",
+        fuel: "petrol",
+        engineCc: 2487,
+        horsepower: 209
+      },
+      {
+        id: "toyota-corolla-12t",
+        label: "丰田 卡罗拉 Corolla 1.2T（汽油）",
+        brand: "Toyota",
+        model: "Corolla 卡罗拉 1.2T",
+        fuel: "petrol",
+        engineCc: 1197,
+        horsepower: 116
+      },
+      {
+        id: "toyota-rav4-20",
+        label: "丰田 RAV4 荣放 2.0L（汽油）",
+        brand: "Toyota",
+        model: "RAV4 荣放 2.0L",
+        fuel: "petrol",
+        engineCc: 1987,
+        horsepower: 171
+      },
+      {
+        id: "toyota-highlander-25-hev",
+        label: "丰田 汉兰达 Highlander 2.5L 混动",
+        brand: "Toyota",
+        model: "Highlander 汉兰达 2.5L HEV",
+        fuel: "hybrid",
+        engineCc: 2487,
+        horsepower: 249
+      },
+      {
+        id: "toyota-prado-27",
+        label: "丰田 普拉多 Prado 2.7L（汽油）",
+        brand: "Toyota",
+        model: "Prado 普拉多 2.7L",
+        fuel: "petrol",
+        engineCc: 2694,
+        horsepower: 163
+      },
+      {
+        id: "toyota-land-cruiser-300",
+        label: "丰田 兰德酷路泽 LC300 3.5T（汽油）",
+        brand: "Toyota",
+        model: "Land Cruiser 300 3.5T",
+        fuel: "petrol",
+        engineCc: 3445,
+        horsepower: 415
+      },
+      {
+        id: "liauto-l6",
+        label: "理想 L6（1.5T 增程）",
+        brand: "Li Auto",
+        model: "L6",
+        fuel: "hybrid",
+        engineCc: 1496,
+        horsepower: 408
+      },
+      {
+        id: "liauto-l7",
+        label: "理想 L7（1.5T 增程）",
+        brand: "Li Auto",
+        model: "L7",
+        fuel: "hybrid",
+        engineCc: 1496,
+        horsepower: 449
+      },
+      {
+        id: "liauto-l8",
+        label: "理想 L8（1.5T 增程）",
+        brand: "Li Auto",
+        model: "L8",
+        fuel: "hybrid",
+        engineCc: 1496,
+        horsepower: 449
+      },
+      {
+        id: "liauto-l9",
+        label: "理想 L9（1.5T 增程）",
+        brand: "Li Auto",
+        model: "L9",
+        fuel: "hybrid",
+        engineCc: 1496,
+        horsepower: 449
+      },
+      {
+        id: "liauto-one",
+        label: "理想 ONE（1.2T 增程）",
+        brand: "Li Auto",
+        model: "ONE",
+        fuel: "hybrid",
+        engineCc: 1199,
+        horsepower: 333
+      },
+      {
+        id: "liauto-mega",
+        label: "理想 MEGA（纯电 MPV）",
+        brand: "Li Auto",
+        model: "MEGA",
+        fuel: "ev",
+        engineCc: 0,
+        horsepower: 544
+      },
+      {
         id: "byd-song-plus-dmi",
         label: "比亚迪 宋 PLUS DM-i（1.5T 插混）",
         brand: "BYD",
         model: "宋 PLUS DM-i",
         fuel: "hybrid",
         engineCc: 1497,
+        horsepower: 218
+      },
+      {
+        id: "byd-song-plus-ev",
+        label: "比亚迪 宋 PLUS EV（纯电）",
+        brand: "BYD",
+        model: "宋 PLUS EV",
+        fuel: "ev",
+        engineCc: 0,
         horsepower: 218
       },
       {
@@ -68,6 +194,60 @@
         fuel: "ev",
         engineCc: 0,
         horsepower: 95
+      },
+      {
+        id: "byd-seal-ev",
+        label: "比亚迪 海豹 Seal EV（纯电）",
+        brand: "BYD",
+        model: "海豹 Seal EV",
+        fuel: "ev",
+        engineCc: 0,
+        horsepower: 313
+      },
+      {
+        id: "byd-sealion-7-ev",
+        label: "比亚迪 海狮 07 EV / Sealion 7（纯电）",
+        brand: "BYD",
+        model: "海狮 07 EV / Sealion 7",
+        fuel: "ev",
+        engineCc: 0,
+        horsepower: 313
+      },
+      {
+        id: "byd-qin-plus-dmi",
+        label: "比亚迪 秦 PLUS DM-i（1.5L 插混）",
+        brand: "BYD",
+        model: "秦 PLUS DM-i",
+        fuel: "hybrid",
+        engineCc: 1498,
+        horsepower: 197
+      },
+      {
+        id: "byd-song-pro-dmi",
+        label: "比亚迪 宋 Pro DM-i（1.5L 插混）",
+        brand: "BYD",
+        model: "宋 Pro DM-i",
+        fuel: "hybrid",
+        engineCc: 1498,
+        horsepower: 197
+      },
+      {
+        id: "byd-tang-dmi",
+        label: "比亚迪 唐 DM-i（1.5T 插混）",
+        brand: "BYD",
+        model: "唐 DM-i",
+        fuel: "hybrid",
+        engineCc: 1497,
+        horsepower: 272
+      },
+      {
+        id: "byd-han-ev",
+        label: "比亚迪 汉 EV（纯电）",
+        brand: "BYD",
+        model: "汉 EV",
+        fuel: "ev",
+        engineCc: 0,
+        horsepower: 245
       },
       {
         id: "chery-tiggo-7-pro",
