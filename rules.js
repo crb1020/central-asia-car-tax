@@ -41,6 +41,99 @@
       ]
     },
 
+    vehicleTemplates: [
+      {
+        id: "byd-song-plus-dmi",
+        label: "比亚迪 宋 PLUS DM-i（1.5T 插混）",
+        brand: "BYD",
+        model: "宋 PLUS DM-i",
+        fuel: "hybrid",
+        engineCc: 1497,
+        horsepower: 218
+      },
+      {
+        id: "byd-yuan-plus",
+        label: "比亚迪 元 PLUS / Atto 3（纯电）",
+        brand: "BYD",
+        model: "元 PLUS / Atto 3",
+        fuel: "ev",
+        engineCc: 0,
+        horsepower: 204
+      },
+      {
+        id: "byd-dolphin",
+        label: "比亚迪 海豚（纯电）",
+        brand: "BYD",
+        model: "海豚",
+        fuel: "ev",
+        engineCc: 0,
+        horsepower: 95
+      },
+      {
+        id: "chery-tiggo-7-pro",
+        label: "奇瑞 瑞虎 7 PRO（1.5T 汽油）",
+        brand: "Chery",
+        model: "瑞虎 7 PRO",
+        fuel: "petrol",
+        engineCc: 1498,
+        horsepower: 147
+      },
+      {
+        id: "chery-tiggo-8-pro",
+        label: "奇瑞 瑞虎 8 PRO（1.6T 汽油）",
+        brand: "Chery",
+        model: "瑞虎 8 PRO",
+        fuel: "petrol",
+        engineCc: 1598,
+        horsepower: 197
+      },
+      {
+        id: "geely-coolray",
+        label: "吉利 缤越 / Coolray（1.5T 汽油）",
+        brand: "Geely",
+        model: "缤越 / Coolray",
+        fuel: "petrol",
+        engineCc: 1477,
+        horsepower: 177
+      },
+      {
+        id: "geely-monjaro",
+        label: "吉利 星越 L / Monjaro（2.0T 汽油）",
+        brand: "Geely",
+        model: "星越 L / Monjaro",
+        fuel: "petrol",
+        engineCc: 1969,
+        horsepower: 238
+      },
+      {
+        id: "haval-jolion",
+        label: "哈弗 Jolion（1.5T 汽油）",
+        brand: "Haval",
+        model: "Jolion",
+        fuel: "petrol",
+        engineCc: 1497,
+        horsepower: 143
+      },
+      {
+        id: "haval-h6",
+        label: "哈弗 H6（2.0T 汽油）",
+        brand: "Haval",
+        model: "H6",
+        fuel: "petrol",
+        engineCc: 1998,
+        horsepower: 204
+      },
+      {
+        id: "changan-cs75-plus",
+        label: "长安 CS75 PLUS（1.5T 汽油）",
+        brand: "Changan",
+        model: "CS75 PLUS",
+        fuel: "petrol",
+        engineCc: 1498,
+        horsepower: 188
+      }
+    ],
+
     personal: {
       notOver3ValueBracketsEur: [
         { maxEur: 8500, percent: 0.54, minEurPerCc: 2.5, label: "不超过 €8,500" },
