@@ -8,7 +8,7 @@
       content="面向中国二手车出口商的中亚五国、俄罗斯与白俄罗斯车辆进口税费计算器。"
     />
     <title>中亚及俄白二手车关税计算器｜2026</title>
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=20261225-2" />
   </head>
   <body>
     <a class="skip-link" href="#calculator">跳到计算器</a>
@@ -213,14 +213,16 @@
                 </label>
               </div>
 
-              <div class="quota-field" id="quotaField" hidden>
-                <label class="quota-card" for="hasQuota">
-                  <input id="hasQuota" name="hasQuota" type="checkbox" />
+              <div class="quota-field" id="quotaField">
+                <label class="quota-card">
                   <span class="quota-copy">
                     <strong id="quotaTitle">是否有免税配额</strong>
-                    <small id="quotaHelp">仅指定国家的纯电车辆适用。</small>
+                    <small id="quotaHelp">默认没有；仅指定国家的纯电车辆可选“有”。</small>
                   </span>
-                  <span class="quota-switch" aria-hidden="true"></span>
+                  <select id="hasQuota" name="hasQuota">
+                    <option value="no" selected>没有免税配额（默认）</option>
+                    <option value="yes">有免税配额</option>
+                  </select>
                 </label>
               </div>
 
@@ -483,8 +485,8 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <script src="rules.js"></script>
-    <script src="calculator.js"></script>
-    <script src="app.js"></script>
+    <script src="rules.js?v=20261225-2"></script>
+    <script src="calculator.js?v=20261225-2"></script>
+    <script src="app.js?v=20261225-2"></script>
   </body>
 </html>
