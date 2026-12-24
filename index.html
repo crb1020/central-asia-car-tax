@@ -95,6 +95,14 @@
                   </select>
                 </label>
 
+                <label class="field field-wide">
+                  <span>常用车型模板（可选）</span>
+                  <select id="vehicleTemplate" name="vehicleTemplate">
+                    <option value="">不套用模板，手动填写</option>
+                  </select>
+                  <small class="field-help">模板只快速填入品牌、车型、动力、排量和近似功率；最终必须核对铭牌和具体年款。</small>
+                </label>
+
                 <label class="field">
                   <span>品牌 <b>*</b></span>
                   <input
@@ -119,6 +127,20 @@
                     autocomplete="off"
                     required
                   />
+                </label>
+
+                <label class="field field-wide">
+                  <span>VIN 车架号（可选）</span>
+                  <input
+                    id="vin"
+                    name="vin"
+                    type="text"
+                    maxlength="17"
+                    placeholder="17位VIN，不含 I、O、Q"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                  <small class="field-help">用于校验VIN第10位车型年份与制造日期是否冲突，不作海关归类依据。</small>
                 </label>
 
                 <label class="field">
@@ -241,6 +263,26 @@
                   />
                   <small class="field-help">俄罗斯、白俄罗斯功率消费税及回收费需要；纯电填电机最大功率。</small>
                 </label>
+
+                <label class="field">
+                  <span>方向盘位置 <b>*</b></span>
+                  <select id="steering" name="steering" required>
+                    <option value="lhd">左舵（中国大陆常见）</option>
+                    <option value="rhd">右舵</option>
+                  </select>
+                </label>
+
+                <label class="field">
+                  <span>排放标准</span>
+                  <select id="emission" name="emission">
+                    <option value="unknown">尚未确认</option>
+                    <option value="euro4">国四 / Euro 4</option>
+                    <option value="euro5">国五 / Euro 5</option>
+                    <option value="euro6">国六 / Euro 6</option>
+                    <option value="euro3">国三 / Euro 3 或更低</option>
+                  </select>
+                  <small class="field-help">乌兹别克斯坦、塔吉克斯坦等国家会检查排放准入。</small>
+                </label>
               </div>
             </fieldset>
 
@@ -351,6 +393,20 @@
             </div>
           </aside>
         </div>
+
+        <section class="comparison-panel" aria-labelledby="comparison-title">
+          <div class="comparison-heading">
+            <div>
+              <span class="comparison-kicker">Seven-country comparison</span>
+              <h2 id="comparison-title">同一辆车 · 七国税费比价</h2>
+            </div>
+            <p id="comparisonSummary">沿用当前车辆、价格、数量、清关日期和用途模式，自动比较七国。</p>
+          </div>
+          <div id="comparisonRoot" class="comparison-root">
+            <p class="comparison-empty">正在等待车辆信息…</p>
+          </div>
+          <p class="comparison-note">点击任一国家可切换主计算结果。被准入规则拦截的方案不参与最低价排名。</p>
+        </section>
       </section>
 
       <section class="method-section" aria-labelledby="method-title">
