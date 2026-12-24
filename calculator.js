@@ -524,8 +524,8 @@
         : profile.electricDutyRate;
       duty = context.valueKzt * quotaDutyRate;
       dutyFormula = input.hasQuota
-        ? "已勾选持有官方免税配额：关税 0%；配额仅免除关税"
-        : `未勾选免税配额：纯电/增程按商业口径估算，完税价格 × ${formatPercent(profile.electricDutyRate)}`;
+        ? "已选择“有免税配额”：关税 0%；配额仅免除关税"
+        : `已选择“没有免税配额”：纯电/增程按商业口径估算，完税价格 × ${formatPercent(profile.electricDutyRate)}`;
     } else {
       const dutyDetails = eaeuUsedRate(
         context.age,
@@ -823,8 +823,8 @@
         : 0.15;
       duty = context.valueKzt * quotaDutyRate;
       dutyFormula = input.hasQuota
-        ? "已勾选持有 2026 年官方免税配额：关税 0%"
-        : "未勾选免税配额：纯电车按欧亚经济联盟 15% 关税估算";
+        ? "已选择“有免税配额”：关税 0%"
+        : "已选择“没有免税配额”：纯电车按欧亚经济联盟 15% 关税估算";
       vat = input.hasQuota
         ? 0
         : input.personalUse
@@ -869,7 +869,7 @@
             ? "配额内纯电车免进口增值税"
             : input.personalUse
               ? "个人纯电车进口增值税现行豁免"
-              : `（完税价格＋关税）× ${formatPercent(profile.vatRate)}；未勾选免税配额`
+              : `（完税价格＋关税）× ${formatPercent(profile.vatRate)}；未选择免税配额`
           : input.personalUse
             ? "个人自用综合税额已包含，不另征"
             : `（完税价格＋关税＋消费税）× ${formatPercent(profile.vatRate)}`
@@ -1349,7 +1349,7 @@
       warnings.unshift(
         hasQuota
           ? "已按持有吉尔吉斯斯坦官方免税配额计算：关税为 0%，但配额车辆不得转让给哈萨克斯坦、俄罗斯居民或相关企业。"
-          : "未勾选吉尔吉斯斯坦 2026 年纯电/增程免税配额；车辆回收费全国口径尚未核实，可能影响最终总额。"
+          : "已选择“没有免税配额”；吉尔吉斯斯坦车辆回收费全国口径尚未核实，可能影响最终总额。"
       );
       if (age.isMoreThan(10)) {
         warnings.unshift("公开指南显示车龄超过 10 年的车辆可能被限制永久进口，请先向海关确认。");
@@ -1369,7 +1369,7 @@
       warnings.unshift(
         hasQuota
           ? "已按持有白俄罗斯 2026 年纯电免税配额计算：关税及配额内进口增值税为 0%；配额车辆对俄罗斯、哈萨克斯坦有转让限制。"
-          : "未勾选白俄罗斯纯电免税配额，结果按 15% 关税估算；个人纯电进口增值税按现行豁免计 0。"
+          : "已选择“没有免税配额”，白俄罗斯纯电结果按 15% 关税估算；个人纯电进口增值税按现行豁免计 0。"
       );
     }
     if (input.hasQuota && !quotaEligible) {
