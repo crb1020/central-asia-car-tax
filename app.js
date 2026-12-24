@@ -36,20 +36,6 @@
     return value;
   }
 
-  function populateYears() {
-    const select = byId("manufactureYear");
-    const newest = Math.max(2026, new Date().getFullYear());
-    const fragment = document.createDocumentFragment();
-    for (let year = newest; year >= 1990; year -= 1) {
-      const option = document.createElement("option");
-      option.value = String(year);
-      option.textContent = `${year} 年`;
-      fragment.appendChild(option);
-    }
-    select.appendChild(fragment);
-    select.value = "2020";
-  }
-
   function setParamDefaults() {
     byId("fxCNY").value = snapshot.fx.currencies.CNY.kztPerUnit;
     byId("fxUSD").value = snapshot.fx.currencies.USD.kztPerUnit;
@@ -123,8 +109,7 @@
       country: byId("country").value,
       brand,
       model,
-      manufactureYear: Number(byId("manufactureYear").value),
-      manufactureMonth: Number(byId("manufactureMonth").value),
+      manufactureDate: byId("manufactureDate").value,
       clearanceDate: byId("clearanceDate").value,
       quantity: Number(byId("quantity").value),
       personalUse: byId("personalUse").checked,
@@ -408,8 +393,7 @@
     byId("country").value = "KZ";
     byId("brand").value = "Toyota";
     byId("model").value = "Camry";
-    byId("manufactureYear").value = "2020";
-    byId("manufactureMonth").value = "1";
+    byId("manufactureDate").value = "2020-01-01";
     byId("clearanceDate").value = "2026-12-23";
     byId("quantity").value = "1";
     byId("personalUse").checked = true;
@@ -455,7 +439,6 @@
     });
   }
 
-  populateYears();
   setParamDefaults();
   renderSources(byId("country").value);
   syncFuelState();
