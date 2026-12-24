@@ -15,26 +15,40 @@
     return Date.UTC(year, month - 1, day);
   }
 
-  function parseIsoDate(value) {
-    const parts = String(value).split("-").map(Number);
-    if (parts.length !== 3 || parts.some(Number.isNaN)) {
-      throw new Error("请选择有效的计划清关日期。");
+  function parseIsoDate(value, label) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value));
+    if (!match) {
+      throw new Error(`请选择有效的${label}。`);
     }
-    return makeUtcDate(parts[0], parts[1], parts[2]);
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    const timestamp = makeUtcDate(year, month, day);
+    const parsed = new Date(timestamp);
+    if (
+      parsed.getUTCFullYear() !== year ||
+      parsed.getUTCMonth() !== month - 1 ||
+      parsed.getUTCDate() !== day
+    ) {
+      throw new Error(`请选择有效的${label}。`);
+    }
+    return { year, month, day, timestamp };
   }
 
-  function getVehicleAge(manufactureYear, manufactureMonth, clearanceDate) {
-    const manufacturedAt = makeUtcDate(manufactureYear, manufactureMonth, 1);
-    const clearanceAt = parseIsoDate(clearanceDate);
+  function getVehicleAge(manufactureDate, clearanceDate) {
+    const manufactured = parseIsoDate(manufactureDate, "制造日期");
+    const clearance = parseIsoDate(clearanceDate, "计划清关日期");
+    const manufacturedAt = manufactured.timestamp;
+    const clearanceAt = clearance.timestamp;
     if (clearanceAt < manufacturedAt) {
-      throw new Error("计划清关日期不能早于制造月份。");
+      throw new Error("计划清关日期不能早于制造日期。");
     }
 
-    let completedYears = Number(clearanceDate.slice(0, 4)) - manufactureYear;
+    let completedYears = clearance.year - manufactured.year;
     const anniversary = makeUtcDate(
-      manufactureYear + completedYears,
-      manufactureMonth,
-      1
+      manufactured.year + completedYears,
+      manufactured.month,
+      manufactured.day
     );
     if (clearanceAt < anniversary) completedYears -= 1;
 
@@ -43,7 +57,14 @@
       exactYears: (clearanceAt - manufacturedAt) / (365.25 * DAY_MS),
       days: Math.floor((clearanceAt - manufacturedAt) / DAY_MS),
       isMoreThan: function (years) {
-        return clearanceAt > makeUtcDate(manufactureYear + years, manufactureMonth, 1);
+        return (
+          clearanceAt >
+          makeUtcDate(
+            manufactured.year + years,
+            manufactured.month,
+            manufactured.day
+          )
+        );
       }
     };
   }
@@ -1148,8 +1169,7 @@
     const quantity = Number(input.quantity);
     const unitPrice = Number(input.unitPrice);
     const freightInsurance = Number(input.freightInsurance || 0);
-    const manufactureYear = Number(input.manufactureYear);
-    const manufactureMonth = Number(input.manufactureMonth);
+    const manufactureDate = String(input.manufactureDate || "");
     const engineCc = input.fuel === "ev" ? 0 : Number(input.engineCc);
     const horsepower = Number(input.horsepower || 0);
     const fx = rules.fx.currencies[input.currency];
@@ -1164,14 +1184,6 @@
     if (!Number.isFinite(freightInsurance) || freightInsurance < 0) {
       throw new Error("运保费不能为负数。");
     }
-    if (
-      !Number.isInteger(manufactureYear) ||
-      !Number.isInteger(manufactureMonth) ||
-      manufactureMonth < 1 ||
-      manufactureMonth > 12
-    ) {
-      throw new Error("请选择有效的制造年份和月份。");
-    }
     if (input.fuel !== "ev" && (!Number.isInteger(engineCc) || engineCc <= 0)) {
       throw new Error("燃油或混动车辆请输入大于 0 的整数排量。");
     }
@@ -1184,8 +1196,7 @@
     }
 
     const age = getVehicleAge(
-      manufactureYear,
-      manufactureMonth,
+      manufactureDate,
       input.clearanceDate
     );
     const kztPerUnit = Number(fx.kztPerUnit);
@@ -1239,7 +1250,7 @@
       result = calculateTurkmenistan(rules, context, normalizedInput);
     }
     const warnings = [
-      "制造日期按所选月份 1 日估算；车辆临近 3、5 或 7 周年时，请用实际出厂日期复核。",
+      "车龄按制造日期与计划清关日期逐日计算；请确保制造日期与车辆铭牌、登记文件一致。",
       "结果不含检测认证、牌照注册、仓储、代理、保险、滞港、改装或境内运输费用。"
     ];
 
@@ -1311,7 +1322,7 @@
       warnings.unshift(
         "塔吉克斯坦清关手续费按 USD 120 下限计入，公开区间为 USD 120–450；10,800 TJS 生态费为固定估算项。"
       );
-      if (manufactureYear < 2013) {
+      if (Number(manufactureDate.slice(0, 4)) < 2013) {
         warnings.unshift(
           "制造年份早于 2013 年的车辆按现行公开指南不得进口；以下仅为假设税费，不可据此发运。"
         );
