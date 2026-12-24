@@ -4,6 +4,7 @@
   const snapshot = clone(TariffRules);
   let activeRules = clone(snapshot);
   let latestResult = null;
+  let latestInput = null;
   let recalcTimer = 0;
 
   const form = document.getElementById("calcForm");
@@ -12,6 +13,8 @@
   const toast = document.getElementById("toast");
   const fuelSelect = document.getElementById("fuel");
   const engineCcInput = document.getElementById("engineCc");
+  const initialResultHtml = resultRoot.innerHTML;
+  const initialComparisonHtml = comparisonRoot.innerHTML;
 
   const paramBindings = [
     ["fxCNY", (rules, value) => { rules.fx.currencies.CNY.kztPerUnit = value; }],
@@ -155,10 +158,40 @@
     };
   }
 
+  function hasCompleteCoreInput() {
+    const required = [
+      byId("brand").value.trim(),
+      byId("model").value.trim(),
+      byId("manufactureDate").value,
+      byId("clearanceDate").value,
+      byId("unitPrice").value
+    ];
+    if (required.some((value) => !value)) return false;
+    if (byId("fuel").value !== "ev" && !engineCcInput.value) return false;
+    return true;
+  }
+
+  function showInitialState() {
+    latestResult = null;
+    latestInput = null;
+    resultRoot.innerHTML = initialResultHtml;
+    comparisonRoot.innerHTML = initialComparisonHtml;
+    const summary = byId("comparisonSummary");
+    if (summary) {
+      summary.textContent =
+        "沿用当前车辆、价格、数量、清关日期和用途模式，自动比较七国。";
+    }
+  }
+
   function calculateAndRender() {
     try {
+      if (!hasCompleteCoreInput()) {
+        showInitialState();
+        return;
+      }
       updateActiveRulesFromControls();
       const input = collectInput();
+      latestInput = input;
       latestResult = TariffEngine.calculate(input, activeRules);
       renderComparison(input);
       if (latestResult.blockingIssues.length > 0) {
@@ -168,6 +201,7 @@
       }
     } catch (error) {
       latestResult = null;
+      latestInput = null;
       comparisonRoot.innerHTML =
         '<p class="comparison-empty">填写有效车辆信息后显示七国比价。</p>';
       renderError(error.message || "无法完成计算，请检查输入。");
@@ -195,6 +229,37 @@
     }).format(Number(value));
   }
 
+  function getDisplayMoney() {
+    const code = byId("displayCurrency").value || "CNY";
+    const meta =
+      activeRules.fx.currencies[code] || activeRules.fx.currencies.CNY;
+    const prefix =
+      meta.symbol.length > 2 ? `${meta.symbol} ` : meta.symbol;
+    return {
+      code,
+      label: meta.label,
+      symbol: meta.symbol,
+      prefix,
+      kztPerUnit: Number(meta.kztPerUnit),
+      unitsPerCny:
+        Number(activeRules.fx.currencies.CNY.kztPerUnit) /
+        Number(meta.kztPerUnit)
+    };
+  }
+
+  function toDisplayAmount(kztAmount) {
+    return Number(kztAmount) / getDisplayMoney().kztPerUnit;
+  }
+
+  function formatDisplayNumber(kztAmount) {
+    return formatCny(toDisplayAmount(kztAmount));
+  }
+
+  function formatDisplayMoney(kztAmount) {
+    const money = getDisplayMoney();
+    return `${money.prefix}${formatDisplayNumber(kztAmount)}`;
+  }
+
   function formatRate(value) {
     return new Intl.NumberFormat("zh-CN", {
       minimumFractionDigits: 2,
@@ -211,6 +276,7 @@
   function renderResult(result) {
     const modeLabel = result.mode === "personal" ? "个人自用" : "商业进口";
     const contextBadge = `${result.countryName} · ${modeLabel}`;
+    const displayMoney = getDisplayMoney();
     const localCurrency = result.countryProfile.currency;
     const localRateChip =
       localCurrency === "KZT"
@@ -233,7 +299,7 @@
         (line) => `
           <div class="breakdown-row">
             <span>${escapeHtml(line.label)}<small>${escapeHtml(line.formula)}</small></span>
-            <strong>¥${formatCny(line.amountCny)}</strong>
+            <strong>${escapeHtml(formatDisplayMoney(line.amountKzt))}</strong>
           </div>`
       )
       .join("");
@@ -242,7 +308,7 @@
       .map(
         (line) => `
           <li>
-            <strong>${escapeHtml(line.label)} · ¥${formatCny(line.amountCny)} CNY / 辆</strong>
+            <strong>${escapeHtml(line.label)} · ${escapeHtml(formatDisplayMoney(line.amountKzt))} ${displayMoney.code} / 辆</strong>
             ${escapeHtml(line.formula)}
           </li>`
       )
@@ -266,10 +332,11 @@
         </div>
 
         <div class="result-total">
-          <small>预估应缴税费（人民币） · ${result.input.quantity} 辆合计</small>
-          <strong><span class="currency-symbol">¥</span>${formatCny(result.total.totalFeesCny)}<span class="currency-label">CNY</span></strong>
+          <small>预估应缴税费（${escapeHtml(displayMoney.label)}） · ${result.input.quantity} 辆合计</small>
+          <strong><span class="currency-symbol">${escapeHtml(displayMoney.symbol)}</span>${formatDisplayNumber(result.total.totalFeesKzt)}<span class="currency-label">${displayMoney.code}</span></strong>
           <div class="rate-chips">
-            <span class="cny-equivalent">计算汇率：1 CNY = ${formatRate(result.kztPerCny)} KZT</span>
+            <span class="cny-equivalent">查看汇率：1 CNY = ${formatRate(displayMoney.unitsPerCny)} ${displayMoney.code}</span>
+            <span class="cny-equivalent">官方折算：1 CNY = ${formatRate(result.kztPerCny)} KZT</span>
             ${localRateChip}
             <span class="cny-equivalent">欧元折算：1 EUR ≈ ${formatRate(result.eurPerCny)} CNY</span>
           </div>
@@ -278,15 +345,15 @@
         <div class="result-summary">
           <div>
             <span>完税价格（总）</span>
-            <strong>¥${formatCny(result.total.customsValueCny)}</strong>
+            <strong>${escapeHtml(formatDisplayMoney(result.total.customsValueKzt))}</strong>
           </div>
           <div>
             <span>单车税费</span>
-            <strong>¥${formatCny(result.perVehicle.totalFeesCny)}</strong>
+            <strong>${escapeHtml(formatDisplayMoney(result.perVehicle.totalFeesKzt))}</strong>
           </div>
           <div>
             <span>含税落地（总）</span>
-            <strong>¥${formatCny(result.total.totalLandedCny)}</strong>
+            <strong>${escapeHtml(formatDisplayMoney(result.total.totalLandedKzt))}</strong>
           </div>
         </div>
 
@@ -310,7 +377,7 @@
           ${breakdownHtml}
           <div class="breakdown-row total">
             <span>单车合计税费<small>${quantityNote}</small></span>
-            <strong>¥${formatCny(result.perVehicle.totalFeesCny)}</strong>
+            <strong>${escapeHtml(formatDisplayMoney(result.perVehicle.totalFeesKzt))}</strong>
           </div>
         </div>
 
@@ -325,7 +392,7 @@
         <div class="result-footer">
           <small>
             ${escapeHtml(result.countryName)}规则 ${escapeHtml(result.rulesVersion)} · 汇率快照 ${escapeHtml(activeRules.fx.date)}<br />
-            1 CNY = ${formatRate(result.kztPerCny)} KZT · 金额已折算为人民币<br />
+            金额以 ${displayMoney.code} 展示 · 1 CNY = ${formatRate(displayMoney.unitsPerCny)} ${displayMoney.code}<br />
             海关核价与最终归类优先
           </small>
           <div class="result-actions">
@@ -364,6 +431,7 @@
   }
 
   function renderComparison(input) {
+    const displayMoney = getDisplayMoney();
     const countryOrder = ["KZ", "KG", "UZ", "TJ", "TM", "RU", "BY"];
     const rows = countryOrder.map((country) => {
       try {
@@ -389,18 +457,18 @@
     rows.sort((a, b) => {
       if (a.blocked !== b.blocked) return a.blocked ? 1 : -1;
       if (!a.result || !b.result) return 0;
-      return a.result.total.totalFeesCny - b.result.total.totalFeesCny;
+      return a.result.total.totalFeesKzt - b.result.total.totalFeesKzt;
     });
 
     const eligible = rows.filter((row) => !row.blocked && row.result);
     const maxFees = eligible.length
-      ? Math.max(...eligible.map((row) => row.result.total.totalFeesCny))
+      ? Math.max(...eligible.map((row) => row.result.total.totalFeesKzt))
       : 1;
     const lowest = eligible[0];
     const summary = document.getElementById("comparisonSummary");
     if (summary) {
       summary.textContent = lowest
-        ? `${input.brand} ${input.model} · ${eligible.length} 国可计算，最低为${lowest.result.countryName} ¥${formatCny(lowest.result.total.totalFeesCny)}`
+        ? `${input.brand} ${input.model} · ${eligible.length} 国可计算，最低为${lowest.result.countryName} ${formatDisplayMoney(lowest.result.total.totalFeesKzt)} ${displayMoney.code}`
         : "当前车辆参数在七国均触发准入拦截。";
     }
 
@@ -419,10 +487,10 @@
         const result = row.result;
         const selected = latestResult && latestResult.country === row.country;
         const ratio =
-          result.total.totalFeesCny / maxFees;
+          result.total.totalFeesKzt / maxFees;
         const barWidth = row.blocked ? 0 : Math.max(8, Math.round(ratio * 100));
         const effectiveRate =
-          (result.total.totalFeesCny / result.total.customsValueCny) * 100;
+          (result.total.totalFeesKzt / result.total.customsValueKzt) * 100;
         return `
           <button type="button" class="comparison-row${selected ? " selected" : ""}${row.blocked ? " blocked" : ""}" data-country="${row.country}" style="--bar:${barWidth}%">
             <span class="comparison-rank">${row.blocked ? "!" : index + 1}</span>
@@ -430,8 +498,8 @@
               <strong>${escapeHtml(result.countryName)}</strong>
               <small>${row.blocked ? escapeHtml(row.reason) : `${input.personalUse ? "个人自用" : "商业进口"} · ${input.quantity} 辆`}</small>
             </span>
-            <span class="comparison-metric primary"><span>${row.blocked ? "准入状态" : "预估税费"}</span><strong>${row.blocked ? "不可进口" : `¥${formatCny(result.total.totalFeesCny)}`}</strong></span>
-            <span class="comparison-metric landed"><span>含税落地</span><strong>${row.blocked ? "—" : `¥${formatCny(result.total.totalLandedCny)}`}</strong></span>
+            <span class="comparison-metric primary"><span>${row.blocked ? "准入状态" : `预估税费（${displayMoney.code}）`}</span><strong>${row.blocked ? "不可进口" : escapeHtml(formatDisplayMoney(result.total.totalFeesKzt))}</strong></span>
+            <span class="comparison-metric landed"><span>含税落地</span><strong>${row.blocked ? "—" : escapeHtml(formatDisplayMoney(result.total.totalLandedKzt))}</strong></span>
             <span class="comparison-metric rate"><span>税费占比</span><strong>${row.blocked ? "—" : `${effectiveRate.toFixed(1)}%`}</strong></span>
           </button>`;
       })
@@ -461,24 +529,25 @@
 
   function buildCopyText(result) {
     const modeLabel = result.mode === "personal" ? "个人自用" : "商业进口";
+    const displayMoney = getDisplayMoney();
     const lines = result.lines
       .filter((line) => !line.informational)
       .map(
         (line) =>
-          `- ${line.label}：¥${formatCny(line.amountCny)} CNY / 辆`
+          `- ${line.label}：${formatDisplayMoney(line.amountKzt)} ${displayMoney.code} / 辆`
       )
       .join("\n");
 
     return [
       `车辆：${result.input.brand} ${result.input.model}`,
       `目的国：${result.countryName}｜模式：${modeLabel}｜数量：${result.input.quantity} 辆`,
-      `预估应缴税费合计：¥${formatCny(result.total.totalFeesCny)} CNY`,
-      `含税落地成本合计：¥${formatCny(result.total.totalLandedCny)} CNY`,
+      `预估应缴税费合计：${formatDisplayMoney(result.total.totalFeesKzt)} ${displayMoney.code}`,
+      `含税落地成本合计：${formatDisplayMoney(result.total.totalLandedKzt)} ${displayMoney.code}`,
       "",
       "单车税费明细：",
       lines,
       "",
-      `计算汇率：1 CNY = ${formatRate(result.kztPerCny)} KZT｜1 EUR ≈ ${formatRate(result.eurPerCny)} CNY` +
+      `查看汇率：1 CNY = ${formatRate(displayMoney.unitsPerCny)} ${displayMoney.code}｜1 CNY = ${formatRate(result.kztPerCny)} KZT｜1 EUR ≈ ${formatRate(result.eurPerCny)} CNY` +
         (result.countryProfile.currency === "KZT"
           ? ""
           : `｜1 CNY ≈ ${formatRate(result.localPerCny)} ${result.countryProfile.currency}`),
@@ -516,28 +585,31 @@
     showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 2400);
   }
 
-  function restoreSample() {
+  function resetToDefaults() {
     byId("country").value = "KZ";
     byId("vehicleTemplate").value = "";
-    byId("brand").value = "Toyota";
-    byId("model").value = "Camry";
+    byId("brand").value = "";
+    byId("model").value = "";
     byId("vin").value = "";
-    byId("manufactureDate").value = "2020-01-01";
-    byId("clearanceDate").value = "2026-12-23";
+    byId("manufactureDate").value = "";
+    byId("clearanceDate").value = "";
     byId("quantity").value = "1";
     byId("personalUse").checked = true;
     byId("hasQuota").checked = false;
     byId("fuel").value = "petrol";
-    byId("engineCc").value = "2494";
-    byId("horsepower").value = "218";
+    byId("engineCc").value = "";
+    byId("horsepower").value = "";
     byId("steering").value = "lhd";
     byId("emission").value = "unknown";
-    byId("unitPrice").value = "80000";
+    byId("unitPrice").value = "";
     byId("currency").value = "CNY";
-    byId("freightInsurance").value = "0";
+    byId("freightInsurance").value = "";
+    byId("displayCurrency").value = "CNY";
+    setParamDefaults();
     syncFuelState();
-    calculateAndRender();
-    showToast("已恢复示例车辆");
+    renderSources("KZ");
+    showInitialState();
+    showToast("已恢复默认空白状态");
   }
 
   function bindEvents() {
@@ -567,7 +639,19 @@
       calculateAndRender();
       showToast("已恢复官方汇率快照");
     });
-    byId("fillSample").addEventListener("click", restoreSample);
+    byId("resetForm").addEventListener("click", resetToDefaults);
+    byId("displayCurrency").addEventListener("change", () => {
+      if (!latestResult || !latestInput) {
+        showInitialState();
+        return;
+      }
+      renderComparison(latestInput);
+      if (latestResult.blockingIssues.length > 0) {
+        renderBlocked(latestResult);
+      } else {
+        renderResult(latestResult);
+      }
+    });
     resultRoot.addEventListener("click", (event) => {
       if (event.target.closest("#copyResult")) copyLatestResult();
       if (event.target.closest("#printResult")) window.print();
@@ -585,5 +669,5 @@
   renderSources(byId("country").value);
   syncFuelState();
   bindEvents();
-  calculateAndRender();
+  showInitialState();
 })();
