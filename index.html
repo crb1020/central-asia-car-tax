@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="面向中国二手车出口商的中亚五国、俄罗斯与白俄罗斯车辆进口税费计算器。"
+    />
+    <title>中亚及俄白二手车关税计算器｜2026</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#calculator">跳到计算器</a>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="#" aria-label="返回页面顶部">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" role="img">
+              <path
+                d="M7 24.5 10.5 15h19L33 24.5v6H7v-6Zm4.5-6.7-1.5 4h20l-1.5-4h-17Z"
+              />
+              <circle cx="13" cy="28" r="3" />
+              <circle cx="27" cy="28" r="3" />
+            </svg>
+          </span>
+          <span>
+            <strong>丝路车税通</strong>
+            <small>Central Asia Vehicle Tax</small>
+          </span>
+        </a>
+        <div class="header-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          本地离线运行
+          <span class="divider"></span>
+          规则版本 2026.12.23
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">中国二手车出口 · 中亚五国 · 俄罗斯 · 白俄罗斯</span>
+          <h1>先把税算清楚，<br /><em>再谈车价。</em></h1>
+          <p>
+            按七个目的国分别拆解个人自用与商业进口。所有计算在你的浏览器内完成，
+            不向外部服务器发送车辆和价格信息。
+          </p>
+          <div class="hero-chips" aria-label="当前支持范围">
+            <span>七国规则已开放</span>
+            <span>个人自用 / 商业进口</span>
+            <span>燃油 / 混动 / 纯电</span>
+          </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="route-line"></div>
+          <div class="route-node origin">
+            <span>中国</span>
+            <small>车辆出口地</small>
+          </div>
+          <div class="route-node destination">
+            <span>七国市场</span>
+            <small>规则均已接入</small>
+          </div>
+          <div class="route-note">CN → 7</div>
+        </div>
+      </section>
+
+      <section class="workspace" id="calculator" aria-labelledby="calculator-title">
+        <div class="section-heading">
+          <div>
+            <span class="section-number">01</span>
+            <h2 id="calculator-title">车辆与贸易信息</h2>
+          </div>
+          <p>带 <span class="required-mark">*</span> 为必填项，当前表单为示例数据，可直接修改。</p>
+        </div>
+
+        <div class="workspace-grid">
+          <form id="calcForm" class="panel form-panel" novalidate>
+            <fieldset class="form-section">
+              <legend>目的国与车辆</legend>
+              <div class="field-grid">
+                <label class="field field-wide">
+                  <span>目的国 <b>*</b></span>
+                  <select id="country" name="country" required>
+                    <option value="KZ">哈萨克斯坦</option>
+                    <option value="KG">吉尔吉斯斯坦</option>
+                    <option value="UZ">乌兹别克斯坦</option>
+                    <option value="TJ">塔吉克斯坦</option>
+                    <option value="TM">土库曼斯坦</option>
+                    <option value="RU">俄罗斯</option>
+                    <option value="BY">白俄罗斯</option>
+                  </select>
+                </label>
+
+                <label class="field">
+                  <span>品牌 <b>*</b></span>
+                  <input
+                    id="brand"
+                    name="brand"
+                    type="text"
+                    value="Toyota"
+                    placeholder="如 Toyota、BYD"
+                    autocomplete="off"
+                    required
+                  />
+                </label>
+
+                <label class="field">
+                  <span>车型 <b>*</b></span>
+                  <input
+                    id="model"
+                    name="model"
+                    type="text"
+                    value="Camry"
+                    placeholder="如 Camry、宋 PLUS"
+                    autocomplete="off"
+                    required
+                  />
+                </label>
+
+                <label class="field">
+                  <span>制造年份 <b>*</b></span>
+                  <select id="manufactureYear" name="manufactureYear" required></select>
+                </label>
+
+                <label class="field">
+                  <span>制造月份 <b>*</b></span>
+                  <select id="manufactureMonth" name="manufactureMonth" required>
+                    <option value="1">1 月</option>
+                    <option value="2">2 月</option>
+                    <option value="3">3 月</option>
+                    <option value="4">4 月</option>
+                    <option value="5">5 月</option>
+                    <option value="6">6 月</option>
+                    <option value="7">7 月</option>
+                    <option value="8">8 月</option>
+                    <option value="9">9 月</option>
+                    <option value="10">10 月</option>
+                    <option value="11">11 月</option>
+                    <option value="12">12 月</option>
+                  </select>
+                </label>
+
+                <label class="field">
+                  <span>计划清关日期 <b>*</b></span>
+                  <input
+                    id="clearanceDate"
+                    name="clearanceDate"
+                    type="date"
+                    value="2026-12-23"
+                    required
+                  />
+                </label>
+
+                <label class="field">
+                  <span>数量 <b>*</b></span>
+                  <input
+                    id="quantity"
+                    name="quantity"
+                    type="number"
+                    min="1"
+                    step="1"
+                    value="1"
+                    inputmode="numeric"
+                    required
+                  />
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="form-section">
+              <legend>用途与动力</legend>
+              <div class="mode-cards">
+                <label class="mode-card">
+                  <input
+                    id="personalUse"
+                    name="personalUse"
+                    type="radio"
+                    value="true"
+                    checked
+                  />
+                  <span class="mode-card-copy">
+                    <strong>个人自用</strong>
+                    <small>按统一综合税额表估算</small>
+                  </span>
+                  <span class="radio-dot" aria-hidden="true"></span>
+                </label>
+                <label class="mode-card">
+                  <input
+                    id="commercialUse"
+                    name="personalUse"
+                    type="radio"
+                    value="false"
+                  />
+                  <span class="mode-card-copy">
+                    <strong>商业进口</strong>
+                    <small>按关税、消费税、增值税拆分</small>
+                  </span>
+                  <span class="radio-dot" aria-hidden="true"></span>
+                </label>
+              </div>
+
+              <div class="quota-field" id="quotaField" hidden>
+                <label class="quota-card" for="hasQuota">
+                  <input id="hasQuota" name="hasQuota" type="checkbox" />
+                  <span class="quota-copy">
+                    <strong id="quotaTitle">是否有免税配额</strong>
+                    <small id="quotaHelp">仅指定国家的纯电车辆适用。</small>
+                  </span>
+                  <span class="quota-switch" aria-hidden="true"></span>
+                </label>
+              </div>
+
+              <div class="field-grid">
+                <label class="field">
+                  <span>动力类型 <b>*</b></span>
+                  <select id="fuel" name="fuel" required>
+                    <option value="petrol">汽油</option>
+                    <option value="diesel">柴油</option>
+                    <option value="hybrid">混动 / 插混（按内燃机排量）</option>
+                    <option value="ev">纯电动</option>
+                  </select>
+                </label>
+
+                <label class="field">
+                  <span>内燃机排量（cc） <b>*</b></span>
+                  <input
+                    id="engineCc"
+                    name="engineCc"
+                    type="number"
+                    min="1"
+                    step="1"
+                    value="2494"
+                    inputmode="numeric"
+                    required
+                  />
+                  <small class="field-help">纯电车无需填写；混动车按内燃机排量计算。</small>
+                </label>
+
+                <label class="field">
+                  <span>最大功率（hp）</span>
+                  <input
+                    id="horsepower"
+                    name="horsepower"
+                    type="number"
+                    min="1"
+                    step="1"
+                    value="218"
+                    inputmode="numeric"
+                  />
+                  <small class="field-help">俄罗斯、白俄罗斯功率消费税及回收费需要；纯电填电机最大功率。</small>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="form-section">
+              <legend>完税价格</legend>
+              <div class="field-grid">
+                <label class="field">
+                  <span>单辆成交价 <b>*</b></span>
+                  <input
+                    id="unitPrice"
+                    name="unitPrice"
+                    type="number"
+                    min="1"
+                    step="0.01"
+                    value="80000"
+                    inputmode="decimal"
+                    required
+                  />
+                </label>
+
+                <label class="field">
+                  <span>币种 <b>*</b></span>
+                  <select id="currency" name="currency" required>
+                    <option value="CNY">人民币 CNY</option>
+                    <option value="USD">美元 USD</option>
+                    <option value="EUR">欧元 EUR</option>
+                    <option value="RUB">卢布 RUB</option>
+                    <option value="KGS">吉尔吉斯斯坦索姆 KGS</option>
+                    <option value="BYN">白俄罗斯卢布 BYN</option>
+                    <option value="TJS">塔吉克斯坦索莫尼 TJS</option>
+                    <option value="UZS">乌兹别克斯坦苏姆 UZS</option>
+                    <option value="TMT">土库曼斯坦马纳特 TMT</option>
+                    <option value="KZT">坚戈 KZT</option>
+                  </select>
+                </label>
+
+                <label class="field field-wide">
+                  <span>单辆运保费（可选）</span>
+                  <input
+                    id="freightInsurance"
+                    name="freightInsurance"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value="0"
+                    inputmode="decimal"
+                  />
+                  <small class="field-help">
+                    完税价格 = 单辆成交价 + 运保费；正式申报时海关可另行核定价格。
+                  </small>
+                </label>
+              </div>
+
+              <details class="advanced-panel">
+                <summary>
+                  <span>汇率参数</span>
+                  <small>结果统一折算为人民币</small>
+                </summary>
+                <div class="advanced-body">
+                  <p class="advanced-note">
+                    默认值为 2026-12-23 哈萨克斯坦国家银行官方快照。正式申报应改用清关日官方汇率；各国本币交叉汇率在 rules.js 中维护。
+                  </p>
+                  <div class="field-grid compact">
+                    <label class="field">
+                      <span>1 CNY = ? KZT</span>
+                      <input id="fxCNY" type="number" min="0.0001" step="0.01" />
+                    </label>
+                    <label class="field">
+                      <span>1 USD = ? KZT</span>
+                      <input id="fxUSD" type="number" min="0.0001" step="0.01" />
+                    </label>
+                    <label class="field">
+                      <span>1 EUR = ? KZT</span>
+                      <input id="fxEUR" type="number" min="0.0001" step="0.01" />
+                    </label>
+                    <label class="field">
+                      <span>1 RUB = ? KZT</span>
+                      <input id="fxRUB" type="number" min="0.0001" step="0.01" />
+                    </label>
+                  </div>
+                  <button type="button" class="text-button" id="resetParams">
+                    恢复官方汇率快照
+                  </button>
+                </div>
+              </details>
+            </fieldset>
+
+            <div class="form-actions">
+              <button class="primary-button" type="submit">
+                <span>重新计算税费</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12h13M13 6l6 6-6 6" />
+                </svg>
+              </button>
+              <button class="secondary-button" type="button" id="fillSample">
+                恢复示例
+              </button>
+            </div>
+          </form>
+
+          <aside class="panel result-panel" aria-labelledby="result-title">
+            <div id="resultRoot" aria-live="polite">
+              <div class="result-empty">
+                <span class="result-empty-mark">₸</span>
+                <h2 id="result-title">税费结果</h2>
+                <p>请确认左侧车辆与价格信息，计算器将立即显示预估税费。</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="method-section" aria-labelledby="method-title">
+        <div class="section-heading">
+          <div>
+            <span class="section-number">02</span>
+            <h2 id="method-title">计算口径与来源</h2>
+          </div>
+          <p>税率会变化，页面会明确标注规则版本，但正式缴税前仍须由海关或报关行复核。</p>
+        </div>
+
+        <div class="method-grid">
+          <article class="method-card">
+            <span class="method-index">A</span>
+            <h3>个人自用</h3>
+            <p>
+              哈萨克斯坦、吉尔吉斯斯坦、俄罗斯和白俄罗斯的燃油及混动车辆，
+              按欧亚经济联盟统一综合税率估算；另加各国手续费、回收费或功率税。
+            </p>
+          </article>
+          <article class="method-card">
+            <span class="method-index">B</span>
+            <h3>独立税制</h3>
+            <p>
+              乌兹别克斯坦、塔吉克斯坦和土库曼斯坦按本国关税、消费税、增值税及
+              专项费用估算；其中塔吉克斯坦和土库曼斯坦个人与商业口径相同。
+            </p>
+          </article>
+          <article class="method-card">
+            <span class="method-index">C</span>
+            <h3>新能源</h3>
+            <p>
+              各国政策不同：哈萨克斯坦纯电关税 0%，吉尔吉斯斯坦和白俄罗斯存在配额，
+              俄罗斯按组合申报，乌兹别克斯坦关税 0%，塔吉克斯坦现行多项税费为 0%。
+            </p>
+          </article>
+        </div>
+
+        <div class="sources-panel">
+          <div class="sources-header">
+            <div>
+              <span class="section-number">03</span>
+              <h2>规则来源</h2>
+            </div>
+            <p>链接在联网时打开；计算器本身不需要联网。</p>
+          </div>
+          <ol id="sourcesList" class="sources-list"></ol>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <strong>丝路车税通</strong>
+        <span>本地离线车辆进口税费估算工具</span>
+      </div>
+      <p>当前版本提供中亚五国、俄罗斯和白俄罗斯 2026 税费预估。结果不构成海关、税务或法律意见。</p>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="rules.js"></script>
+    <script src="calculator.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
