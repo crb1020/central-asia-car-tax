@@ -8,6 +8,7 @@
 
   const form = document.getElementById("calcForm");
   const resultRoot = document.getElementById("resultRoot");
+  const comparisonRoot = document.getElementById("comparisonRoot");
   const toast = document.getElementById("toast");
   const fuelSelect = document.getElementById("fuel");
   const engineCcInput = document.getElementById("engineCc");
@@ -41,6 +42,32 @@
     byId("fxUSD").value = snapshot.fx.currencies.USD.kztPerUnit;
     byId("fxEUR").value = snapshot.fx.currencies.EUR.kztPerUnit;
     byId("fxRUB").value = snapshot.fx.currencies.RUB.kztPerUnit;
+  }
+
+  function populateVehicleTemplates() {
+    const select = byId("vehicleTemplate");
+    const fragment = document.createDocumentFragment();
+    for (const template of snapshot.vehicleTemplates) {
+      const option = document.createElement("option");
+      option.value = template.id;
+      option.textContent = template.label;
+      fragment.appendChild(option);
+    }
+    select.appendChild(fragment);
+  }
+
+  function applyVehicleTemplate() {
+    const template = snapshot.vehicleTemplates.find(
+      (item) => item.id === byId("vehicleTemplate").value
+    );
+    if (!template) return;
+    byId("brand").value = template.brand;
+    byId("model").value = template.model;
+    byId("fuel").value = template.fuel;
+    byId("engineCc").value = template.engineCc || "";
+    byId("horsepower").value = template.horsepower;
+    syncFuelState();
+    showToast("已套用车型模板，请核对铭牌参数");
   }
 
   function updateActiveRulesFromControls() {
@@ -109,6 +136,7 @@
       country: byId("country").value,
       brand,
       model,
+      vin: byId("vin").value.trim().toUpperCase(),
       manufactureDate: byId("manufactureDate").value,
       clearanceDate: byId("clearanceDate").value,
       quantity: Number(byId("quantity").value),
@@ -119,6 +147,8 @@
       engineCc:
         byId("fuel").value === "ev" ? 0 : Number(engineCcInput.value),
       horsepower: Number(byId("horsepower").value || 0),
+      steering: byId("steering").value,
+      emission: byId("emission").value,
       unitPrice: Number(byId("unitPrice").value),
       freightInsurance: Number(byId("freightInsurance").value || 0),
       currency: byId("currency").value
@@ -130,9 +160,16 @@
       updateActiveRulesFromControls();
       const input = collectInput();
       latestResult = TariffEngine.calculate(input, activeRules);
-      renderResult(latestResult);
+      renderComparison(input);
+      if (latestResult.blockingIssues.length > 0) {
+        renderBlocked(latestResult);
+      } else {
+        renderResult(latestResult);
+      }
     } catch (error) {
       latestResult = null;
+      comparisonRoot.innerHTML =
+        '<p class="comparison-empty">填写有效车辆信息后显示七国比价。</p>';
       renderError(error.message || "无法完成计算，请检查输入。");
     }
   }
@@ -311,6 +348,96 @@
     `;
   }
 
+  function renderBlocked(result) {
+    const issues = result.blockingIssues
+      .map((issue) => `<li>${escapeHtml(issue)}</li>`)
+      .join("");
+    resultRoot.innerHTML = `
+      <div class="result-error">
+        <h2 id="result-title" class="sr-only">准入检查结果</h2>
+        <span class="result-error-mark">×</span>
+        <h2>${escapeHtml(result.countryName)}准入检查未通过</h2>
+        <ul class="warning-list">${issues}</ul>
+        <p>已停止显示税费合计，避免把不可进口车辆当成可执行报价。可查看下方七国比较中的其他可选路线。</p>
+      </div>
+    `;
+  }
+
+  function renderComparison(input) {
+    const countryOrder = ["KZ", "KG", "UZ", "TJ", "TM", "RU", "BY"];
+    const rows = countryOrder.map((country) => {
+      try {
+        const result = TariffEngine.calculate(
+          { ...input, country },
+          activeRules
+        );
+        return {
+          country,
+          result,
+          blocked: result.blockingIssues.length > 0,
+          reason: result.blockingIssues[0] || ""
+        };
+      } catch (error) {
+        return {
+          country,
+          result: null,
+          blocked: true,
+          reason: error.message || "无法计算"
+        };
+      }
+    });
+    rows.sort((a, b) => {
+      if (a.blocked !== b.blocked) return a.blocked ? 1 : -1;
+      if (!a.result || !b.result) return 0;
+      return a.result.total.totalFeesCny - b.result.total.totalFeesCny;
+    });
+
+    const eligible = rows.filter((row) => !row.blocked && row.result);
+    const maxFees = eligible.length
+      ? Math.max(...eligible.map((row) => row.result.total.totalFeesCny))
+      : 1;
+    const lowest = eligible[0];
+    const summary = document.getElementById("comparisonSummary");
+    if (summary) {
+      summary.textContent = lowest
+        ? `${input.brand} ${input.model} · ${eligible.length} 国可计算，最低为${lowest.result.countryName} ¥${formatCny(lowest.result.total.totalFeesCny)}`
+        : "当前车辆参数在七国均触发准入拦截。";
+    }
+
+    comparisonRoot.innerHTML = rows
+      .map((row, index) => {
+        if (!row.result) {
+          return `
+            <button type="button" class="comparison-row blocked" data-country="${row.country}">
+              <span class="comparison-rank">!</span>
+              <span class="comparison-country"><strong>${escapeHtml(snapshot.countries[row.country].name)}</strong><small>${escapeHtml(row.reason)}</small></span>
+              <span class="comparison-metric primary"><span>状态</span><strong>无法计算</strong></span>
+              <span class="comparison-metric landed"><span>含税落地</span><strong>—</strong></span>
+              <span class="comparison-metric rate"><span>税费占比</span><strong>—</strong></span>
+            </button>`;
+        }
+        const result = row.result;
+        const selected = latestResult && latestResult.country === row.country;
+        const ratio =
+          result.total.totalFeesCny / maxFees;
+        const barWidth = row.blocked ? 0 : Math.max(8, Math.round(ratio * 100));
+        const effectiveRate =
+          (result.total.totalFeesCny / result.total.customsValueCny) * 100;
+        return `
+          <button type="button" class="comparison-row${selected ? " selected" : ""}${row.blocked ? " blocked" : ""}" data-country="${row.country}" style="--bar:${barWidth}%">
+            <span class="comparison-rank">${row.blocked ? "!" : index + 1}</span>
+            <span class="comparison-country">
+              <strong>${escapeHtml(result.countryName)}</strong>
+              <small>${row.blocked ? escapeHtml(row.reason) : `${input.personalUse ? "个人自用" : "商业进口"} · ${input.quantity} 辆`}</small>
+            </span>
+            <span class="comparison-metric primary"><span>${row.blocked ? "准入状态" : "预估税费"}</span><strong>${row.blocked ? "不可进口" : `¥${formatCny(result.total.totalFeesCny)}`}</strong></span>
+            <span class="comparison-metric landed"><span>含税落地</span><strong>${row.blocked ? "—" : `¥${formatCny(result.total.totalLandedCny)}`}</strong></span>
+            <span class="comparison-metric rate"><span>税费占比</span><strong>${row.blocked ? "—" : `${effectiveRate.toFixed(1)}%`}</strong></span>
+          </button>`;
+      })
+      .join("");
+  }
+
   function renderSources(countryCode) {
     const list = byId("sourcesList");
     const sources =
@@ -391,8 +518,10 @@
 
   function restoreSample() {
     byId("country").value = "KZ";
+    byId("vehicleTemplate").value = "";
     byId("brand").value = "Toyota";
     byId("model").value = "Camry";
+    byId("vin").value = "";
     byId("manufactureDate").value = "2020-01-01";
     byId("clearanceDate").value = "2026-12-23";
     byId("quantity").value = "1";
@@ -401,6 +530,8 @@
     byId("fuel").value = "petrol";
     byId("engineCc").value = "2494";
     byId("horsepower").value = "218";
+    byId("steering").value = "lhd";
+    byId("emission").value = "unknown";
     byId("unitPrice").value = "80000";
     byId("currency").value = "CNY";
     byId("freightInsurance").value = "0";
@@ -416,10 +547,14 @@
     });
     form.addEventListener("input", function (event) {
       if (event.target.id === "fuel") syncFuelState();
+      if (event.target.id === "brand" || event.target.id === "model") {
+        byId("vehicleTemplate").value = "";
+      }
       scheduleRecalculation();
     });
     form.addEventListener("change", function (event) {
       if (event.target.id === "fuel") syncFuelState();
+      if (event.target.id === "vehicleTemplate") applyVehicleTemplate();
       if (event.target.id === "country") renderSources(event.target.value);
       if (event.target.id === "country") {
         byId("hasQuota").checked = false;
@@ -437,9 +572,16 @@
       if (event.target.closest("#copyResult")) copyLatestResult();
       if (event.target.closest("#printResult")) window.print();
     });
+    comparisonRoot.addEventListener("click", (event) => {
+      const row = event.target.closest("[data-country]");
+      if (!row) return;
+      byId("country").value = row.dataset.country;
+      byId("country").dispatchEvent(new Event("change", { bubbles: true }));
+    });
   }
 
   setParamDefaults();
+  populateVehicleTemplates();
   renderSources(byId("country").value);
   syncFuelState();
   bindEvents();
