@@ -35,6 +35,15 @@
     return { year, month, day, timestamp };
   }
 
+  function vinModelYear(vin) {
+    const years = {
+      A: 2010, B: 2011, C: 2012, D: 2013, E: 2014, F: 2015, G: 2016,
+      H: 2017, J: 2018, K: 2019, L: 2020, M: 2021, N: 2022, P: 2023,
+      R: 2024, S: 2025, T: 2026
+    };
+    return years[String(vin).charAt(9)] || null;
+  }
+
   function getVehicleAge(manufactureDate, clearanceDate) {
     const manufactured = parseIsoDate(manufactureDate, "制造日期");
     const clearance = parseIsoDate(clearanceDate, "计划清关日期");
@@ -53,6 +62,8 @@
     if (clearanceAt < anniversary) completedYears -= 1;
 
     return {
+      manufactured,
+      clearance,
       completedYears,
       exactYears: (clearanceAt - manufacturedAt) / (365.25 * DAY_MS),
       days: Math.floor((clearanceAt - manufacturedAt) / DAY_MS),
@@ -1253,6 +1264,59 @@
       "车龄按制造日期与计划清关日期逐日计算；请确保制造日期与车辆铭牌、登记文件一致。",
       "结果不含检测认证、牌照注册、仓储、代理、保险、滞港、改装或境内运输费用。"
     ];
+    const steering = input.steering === "rhd" ? "rhd" : "lhd";
+    const emission = input.emission || "unknown";
+    const vin = String(input.vin || "").trim().toUpperCase();
+    const blockingIssues = [];
+
+    if (
+      steering === "rhd" &&
+      ["KZ", "BY", "UZ", "TJ"].includes(input.country)
+    ) {
+      blockingIssues.push(
+        `${rules.countries[input.country].name}当前准入规则不允许右舵乘用车进口或登记。`
+      );
+    }
+    if (
+      ["UZ", "TJ"].includes(input.country) &&
+      emission === "euro3"
+    ) {
+      blockingIssues.push(
+        `${rules.countries[input.country].name}要求达到 Euro 4 / 国四及以上排放标准。`
+      );
+    }
+    if (input.country === "TJ" && age.manufactured.year < 2013) {
+      blockingIssues.push(
+        "塔吉克斯坦禁止制造年份早于 2013 年的车辆进口。"
+      );
+    }
+
+    let detectedVinYear = null;
+    if (vin) {
+      if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) {
+        warnings.unshift(
+          "VIN 应为 17 位字母和数字，且不能包含 I、O、Q；请核对后重新填写。"
+        );
+      } else {
+        detectedVinYear = vinModelYear(vin);
+        if (
+          detectedVinYear &&
+          detectedVinYear !== age.manufactured.year
+        ) {
+          warnings.unshift(
+            `VIN 第 10 位对应车型年份 ${detectedVinYear} 年，与铭牌制造年份 ${age.manufactured.year} 年不一致；请核对年款与铭牌。`
+          );
+        }
+      }
+    }
+    if (
+      ["UZ", "TJ"].includes(input.country) &&
+      emission === "unknown"
+    ) {
+      warnings.unshift(
+        `${rules.countries[input.country].name}要求确认 Euro 4 / 国四及以上排放标准；当前未选择排放标准，请在发运前核实。`
+      );
+    }
 
     if (personal && quantity > 1) {
       warnings.unshift(
@@ -1411,6 +1475,13 @@
       perVehicle,
       total,
       warnings,
+      blockingIssues,
+      eligibility: {
+        eligible: blockingIssues.length === 0,
+        steering,
+        emission,
+        vinModelYear: detectedVinYear
+      },
       rulesVersion: rules.meta.version,
       ruleYear: rules.meta.ruleYear
     };
