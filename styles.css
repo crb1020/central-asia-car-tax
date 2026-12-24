@@ -676,6 +676,25 @@ main,
   line-height: 1.55;
 }
 
+.quota-card select {
+  min-width: 188px;
+  height: 42px;
+  padding: 0 30px 0 11px;
+  color: #5c4215;
+  background: #fffdf8;
+  border: 1px solid #c9a653;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.quota-card select:disabled {
+  color: #998f7e;
+  background: #eee9df;
+  border-color: #d3cbbb;
+  cursor: not-allowed;
+}
+
 .quota-switch {
   position: relative;
   width: 42px;
