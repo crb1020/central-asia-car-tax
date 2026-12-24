@@ -74,7 +74,7 @@
             <span class="section-number">01</span>
             <h2 id="calculator-title">车辆与贸易信息</h2>
           </div>
-          <p>带 <span class="required-mark">*</span> 为必填项，当前表单为示例数据，可直接修改。</p>
+          <p>带 <span class="required-mark">*</span> 为必填项，首次打开为空白表单，可随时点击“恢复默认”清空。</p>
         </div>
 
         <div class="workspace-grid">
@@ -109,7 +109,7 @@
                     id="brand"
                     name="brand"
                     type="text"
-                    value="Toyota"
+                    value=""
                     placeholder="如 Toyota、BYD"
                     autocomplete="off"
                     required
@@ -122,7 +122,7 @@
                     id="model"
                     name="model"
                     type="text"
-                    value="Camry"
+                    value=""
                     placeholder="如 Camry、宋 PLUS"
                     autocomplete="off"
                     required
@@ -149,7 +149,7 @@
                     id="manufactureDate"
                     name="manufactureDate"
                     type="date"
-                    value="2020-01-01"
+                    value=""
                     required
                   />
                 </label>
@@ -160,7 +160,7 @@
                     id="clearanceDate"
                     name="clearanceDate"
                     type="date"
-                    value="2026-12-23"
+                    value=""
                     required
                   />
                 </label>
@@ -243,7 +243,7 @@
                     type="number"
                     min="1"
                     step="1"
-                    value="2494"
+                    value=""
                     inputmode="numeric"
                     required
                   />
@@ -258,7 +258,7 @@
                     type="number"
                     min="1"
                     step="1"
-                    value="218"
+                    value=""
                     inputmode="numeric"
                   />
                   <small class="field-help">俄罗斯、白俄罗斯功率消费税及回收费需要；纯电填电机最大功率。</small>
@@ -297,7 +297,7 @@
                     type="number"
                     min="1"
                     step="0.01"
-                    value="80000"
+                    value=""
                     inputmode="decimal"
                     required
                   />
@@ -327,7 +327,7 @@
                     type="number"
                     min="0"
                     step="0.01"
-                    value="0"
+                    value=""
                     inputmode="decimal"
                   />
                   <small class="field-help">
@@ -377,13 +377,28 @@
                   <path d="M5 12h13M13 6l6 6-6 6" />
                 </svg>
               </button>
-              <button class="secondary-button" type="button" id="fillSample">
-                恢复示例
+              <button class="secondary-button" type="button" id="resetForm">
+                恢复默认
               </button>
             </div>
           </form>
 
           <aside class="panel result-panel" aria-labelledby="result-title">
+            <div class="result-toolbar">
+              <label for="displayCurrency">结果查看货币</label>
+              <select id="displayCurrency">
+                <option value="CNY">人民币 CNY</option>
+                <option value="USD">美元 USD</option>
+                <option value="EUR">欧元 EUR</option>
+                <option value="RUB">卢布 RUB</option>
+                <option value="KZT">坚戈 KZT</option>
+                <option value="KGS">吉尔吉斯斯坦索姆 KGS</option>
+                <option value="BYN">白俄罗斯卢布 BYN</option>
+                <option value="TJS">塔吉克斯坦索莫尼 TJS</option>
+                <option value="UZS">乌兹别克斯坦苏姆 UZS</option>
+                <option value="TMT">土库曼斯坦马纳特 TMT</option>
+              </select>
+            </div>
             <div id="resultRoot" aria-live="polite">
               <div class="result-empty">
                 <span class="result-empty-mark">₸</span>
