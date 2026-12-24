@@ -108,22 +108,24 @@
 
   function syncQuotaState() {
     const field = byId("quotaField");
-    const checkbox = byId("hasQuota");
+    const selector = byId("hasQuota");
     const country = byId("country").value;
     const profile = snapshot.countryProfiles[country];
     const policy = profile && profile.quotaPolicy;
 
     if (!policy) {
-      field.hidden = true;
-      checkbox.checked = false;
-      checkbox.disabled = true;
+      field.hidden = false;
+      selector.value = "no";
+      selector.disabled = true;
+      byId("quotaTitle").textContent = "是否具有免税配额";
+      byId("quotaHelp").textContent = `${snapshot.countries[country].name}当前不适用用户持有的免税配额选择。`;
       return;
     }
 
     const eligible = policy.fuel.includes(byId("fuel").value);
     field.hidden = false;
-    checkbox.disabled = !eligible;
-    if (!eligible) checkbox.checked = false;
+    selector.disabled = !eligible;
+    if (!eligible) selector.value = "no";
     byId("quotaTitle").textContent = policy.title || "是否有免税配额";
     byId("quotaHelp").textContent = eligible
       ? policy.help
@@ -145,7 +147,7 @@
       quantity: Number(byId("quantity").value),
       personalUse: byId("personalUse").checked,
       hasQuota:
-        !byId("hasQuota").disabled && byId("hasQuota").checked,
+        !byId("hasQuota").disabled && byId("hasQuota").value === "yes",
       fuel: byId("fuel").value,
       engineCc:
         byId("fuel").value === "ev" ? 0 : Number(engineCcInput.value),
@@ -595,7 +597,7 @@
     byId("clearanceDate").value = "";
     byId("quantity").value = "1";
     byId("personalUse").checked = true;
-    byId("hasQuota").checked = false;
+    byId("hasQuota").value = "no";
     byId("fuel").value = "petrol";
     byId("engineCc").value = "";
     byId("horsepower").value = "";
@@ -629,7 +631,7 @@
       if (event.target.id === "vehicleTemplate") applyVehicleTemplate();
       if (event.target.id === "country") renderSources(event.target.value);
       if (event.target.id === "country") {
-        byId("hasQuota").checked = false;
+        byId("hasQuota").value = "no";
         syncQuotaState();
       }
       scheduleRecalculation();
