@@ -10,7 +10,7 @@
       version: "2026.12.23",
       country: "MULTI",
       ruleYear: 2026,
-      updatedAt: "2026-12-23",
+      updatedAt: "2026-12-25",
       disclaimer:
         "结果为税费预估，不构成海关、税务或法律意见。海关核价、车辆归类、个人自用认定及选择适用制度均可能改变最终金额。"
     },
@@ -342,19 +342,19 @@
     },
 
     fx: {
-      date: "2026-12-23",
+      date: "2026-12-25",
       source: "哈萨克斯坦国家银行（NBRK）官方汇率快照",
       sourceUrl: "https://nationalbank.kz/rss/rates_all.xml",
       currencies: {
-        CNY: { label: "人民币 CNY", kztPerUnit: 69.22, symbol: "¥" },
-        USD: { label: "美元 USD", kztPerUnit: 464.08, symbol: "$" },
-        EUR: { label: "欧元 EUR", kztPerUnit: 496.52, symbol: "€" },
-        RUB: { label: "卢布 RUB", kztPerUnit: 5.61, symbol: "₽" },
-        KGS: { label: "吉尔吉斯斯坦索姆 KGS", kztPerUnit: 5.31, symbol: "с" },
-        BYN: { label: "白俄罗斯卢布 BYN", kztPerUnit: 153.74, symbol: "Br" },
-        TJS: { label: "塔吉克斯坦索莫尼 TJS", kztPerUnit: 50.17, symbol: "ЅМ" },
-        UZS: { label: "乌兹别克斯坦苏姆 UZS", kztPerUnit: 0.0385, symbol: "so'm" },
-        TMT: { label: "土库曼斯坦马纳特 TMT", kztPerUnit: 132.594286, symbol: "m" },
+        CNY: { label: "人民币 CNY", kztPerUnit: 68.76, symbol: "¥" },
+        USD: { label: "美元 USD", kztPerUnit: 459.23, symbol: "$" },
+        EUR: { label: "欧元 EUR", kztPerUnit: 490.69, symbol: "€" },
+        RUB: { label: "卢布 RUB", kztPerUnit: 5.57, symbol: "₽" },
+        KGS: { label: "吉尔吉斯斯坦索姆 KGS", kztPerUnit: 5.25, symbol: "с" },
+        BYN: { label: "白俄罗斯卢布 BYN", kztPerUnit: 152.96, symbol: "Br" },
+        TJS: { label: "塔吉克斯坦索莫尼 TJS", kztPerUnit: 49.92, symbol: "ЅМ" },
+        UZS: { label: "乌兹别克斯坦苏姆 UZS", kztPerUnit: 0.0381, symbol: "so'm" },
+        TMT: { label: "土库曼斯坦马纳特 TMT", kztPerUnit: 131.208571, symbol: "m" },
         KZT: { label: "坚戈 KZT", kztPerUnit: 1, symbol: "₸" }
       }
     },
@@ -542,7 +542,7 @@
       {
         title: "哈萨克斯坦国家银行：官方汇率",
         url: "https://nationalbank.kz/rss/rates_all.xml",
-        note: "页面汇率快照日期为 2026-12-23；正式申报应使用清关日官方汇率。"
+        note: "页面汇率快照日期为 2026-12-25；正式申报应使用清关日官方汇率。"
       },
       {
         title: "Calk.kz：商业进口车辆税费口径（第三方交叉校验）",
