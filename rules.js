@@ -10,7 +10,7 @@
       version: "2026.12.23",
       country: "MULTI",
       ruleYear: 2026,
-      updatedAt: "2026-12-27",
+      updatedAt: "2026-12-28",
       disclaimer:
         "结果为税费预估，不构成海关、税务或法律意见。海关核价、车辆归类、个人自用认定及选择适用制度均可能改变最终金额。"
     },
@@ -342,7 +342,7 @@
     },
 
     fx: {
-      date: "2026-12-27",
+      date: "2026-12-28",
       source: "哈萨克斯坦国家银行（NBRK）官方汇率快照",
       sourceUrl: "https://nationalbank.kz/rss/rates_all.xml",
       currencies: {
@@ -542,7 +542,7 @@
       {
         title: "哈萨克斯坦国家银行：官方汇率",
         url: "https://nationalbank.kz/rss/rates_all.xml",
-        note: "页面汇率快照日期为 2026-12-27；正式申报应使用清关日官方汇率。"
+        note: "页面汇率快照日期为 2026-12-28；正式申报应使用清关日官方汇率。"
       },
       {
         title: "Calk.kz：商业进口车辆税费口径（第三方交叉校验）",
