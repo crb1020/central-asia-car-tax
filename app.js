@@ -311,7 +311,8 @@
         (line) => `
           <li>
             <strong>${escapeHtml(line.label)} · ${escapeHtml(formatDisplayMoney(line.amountKzt))} ${displayMoney.code} / 辆</strong>
-            ${escapeHtml(line.formula)}
+            <span class="formula-expression">${escapeHtml(line.formula)}</span>
+            <small class="policy-basis"><b>政策依据：</b>${escapeHtml(line.policy)}</small>
           </li>`
       )
       .join("");
