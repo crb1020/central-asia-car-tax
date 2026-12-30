@@ -132,6 +132,21 @@
       : "仅纯电动车适用；当前动力类型不适用。";
   }
 
+  function renderImpactGuides(countryCode) {
+    const profile = snapshot.countryProfiles[countryCode];
+    const guide = snapshot.impactGuides && snapshot.impactGuides[countryCode];
+    if (!profile || !guide) return;
+    document.querySelectorAll("[data-impact]").forEach((node) => {
+      const text = guide[node.dataset.impact];
+      if (!text) return;
+      const label = node.dataset.impactLabel || "区间影响";
+      const title = node.querySelector("strong");
+      const body = node.querySelector("[data-impact-text]");
+      if (title) title.textContent = `${label} · ${profile.name}：`;
+      if (body) body.textContent = text;
+    });
+  }
+
   function collectInput() {
     const brand = byId("brand").value.trim();
     const model = byId("model").value.trim();
@@ -610,6 +625,7 @@
     byId("displayCurrency").value = "CNY";
     setParamDefaults();
     syncFuelState();
+    renderImpactGuides("KZ");
     renderSources("KZ");
     showInitialState();
     showToast("已恢复默认空白状态");
@@ -634,6 +650,7 @@
       if (event.target.id === "country") {
         byId("hasQuota").value = "no";
         syncQuotaState();
+        renderImpactGuides(event.target.value);
       }
       scheduleRecalculation();
     });
@@ -671,6 +688,7 @@
   populateVehicleTemplates();
   renderSources(byId("country").value);
   syncFuelState();
+  renderImpactGuides(byId("country").value);
   bindEvents();
   showInitialState();
 })();
