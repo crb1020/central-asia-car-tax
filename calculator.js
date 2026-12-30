@@ -1171,6 +1171,82 @@
     });
   }
 
+  function policyBasis(country, line, fuel) {
+    const basis = {
+      KZ: {
+        aggregate: "欧亚经济委员会理事会第107号决定（附件2表2第3项）——个人自用车辆统一税率",
+        duty:
+          fuel === "ev"
+            ? "哈萨克斯坦WTO减让清单（欧亚经济委员会理事会第59号决定及2026年修订）"
+            : "哈萨克斯坦WTO减让清单（欧亚经济委员会理事会第59号决定）",
+        excise:
+          fuel === "ev"
+            ? "哈萨克斯坦乘用车消费税口径：纯电车不按排量计征"
+            : "个人自用统一税率内部构成说明，不另行分项计征",
+        engineExcise: "哈萨克斯坦税法典第537条——超过3,000 cc乘用车排量消费税",
+        luxuryExcise: "哈萨克斯坦2026年新税法典第536/537条——18,000 MRP奢侈消费税",
+        vat: "哈萨克斯坦税法典第466条、第503条——16%进口增值税",
+        customsFee: "哈萨克斯坦政府2018年第171号决议——6 MRP海关手续费",
+        recycling: "哈萨克斯坦生产者责任延伸车辆回收费率（Zhasyl Damu）"
+      },
+      KG: {
+        aggregate: "欧亚经济委员会理事会第107号决定（附件2表2第3项）——个人自用车辆统一税率",
+        duty:
+          fuel === "ev"
+            ? "欧亚经济委员会理事会第111号及第79号决定、欧亚经济联盟关税表——纯电/增程配额与基准税率"
+            : "欧亚经济联盟统一关税表第87章（2026-01-22版）",
+        vat: "吉尔吉斯税务法典第310条及12%标准增值税率",
+        customsFee: "吉尔吉斯国家海关车辆税费口径——完税价格0.4%手续费",
+        recycling: "吉尔吉斯乘用车全国统一回收费率尚未核实，当前暂按0"
+      },
+      RU: {
+        aggregate: "欧亚经济委员会理事会第107号决定（附件2表2第3项）——个人自用车辆统一税率",
+        duty:
+          fuel === "ev"
+            ? "欧亚经济联盟关税表第87章及俄罗斯纯电车组合申报口径"
+            : "欧亚经济联盟统一关税表第87章（2026-01-22版）",
+        excise: "俄罗斯税法典第193条——2026年乘用车功率消费税",
+        vat: "俄罗斯2026年增值税规则（联邦法第425-FZ号）——22%",
+        customsFee: "俄罗斯政府第1637号决议及第1638号修订——2026年海关手续费",
+        recycling: "俄罗斯政府第1291号决议及第1713号修订——2025-12-01起回收费规则"
+      },
+      BY: {
+        aggregate: "欧亚经济委员会理事会第107号决定（附件2表2第3项）——个人自用车辆统一税率",
+        duty:
+          fuel === "ev"
+            ? "欧亚经济联盟关税表及白俄罗斯2026年纯电免税配额政策"
+            : "欧亚经济联盟统一关税表第87章（2026-01-22版）",
+        excise: "白俄罗斯税法典——按最大功率计征的乘用车消费税",
+        vat: "白俄罗斯税法典——20%进口增值税及纯电配额政策",
+        customsFee: "白俄罗斯海关行政手续费口径——120 BYN",
+        recycling: "白俄罗斯第195号决议及2026-04-29起车辆回收费率"
+      },
+      UZ: {
+        duty:
+          "乌兹别克斯坦总统决议PP-3818附件1（经2026-02-11第PP-58号决议修订）",
+        vat: "乌兹别克斯坦税法典第254条——12%进口增值税",
+        recycling:
+          "乌兹别克斯坦内阁第347号决议；纯电车适用第52/2025号决议及BRV 440,000 UZS",
+        customsFee: "乌兹别克斯坦内阁第55号决议附件1——按申报价值分档的清关手续费"
+      },
+      TJ: {
+        duty: "塔吉克斯坦2026年进口乘用车关税公开口径——CIF完税价格12%",
+        excise: "塔吉克斯坦2026年乘用车消费税公开口径——从价10%与0.15 EUR/cc择高",
+        vat: "塔吉克斯坦2026年14%进口增值税公开口径",
+        recycling: "塔吉克斯坦进口车辆固定生态费公开口径——10,800 TJS",
+        customsFee: "塔吉克斯坦清关手续费公开区间USD 120–450；当前按USD 120下限"
+      },
+      TM: {
+        duty: "土库曼斯坦国家海关进口关税表第61项——按车龄从价税率及每cc最低税额",
+        excise: "土库曼斯坦国家海关消费税税率表——乘用车0.30 USD/cc",
+        vat: "土库曼斯坦15%进口增值税口径",
+        customsFee: "土库曼斯坦国家海关官方计算器——0.2%海关手续费",
+        recycling: "土库曼斯坦国家海关现行公开表未单列乘用车回收处理费"
+      }
+    };
+    return basis[country][line.key] || "当前国家适用规则与公开口径";
+  }
+
   function calculate(input, rules) {
     if (!rules) throw new Error("缺少税率规则。");
     if (!rules.countries[input.country] || !rules.countries[input.country].active) {
@@ -1469,7 +1545,8 @@
           amountKzt: roundMoney(line.amountKzt),
           totalKzt: roundMoney(line.amountKzt * quantity),
           amountCny: toCny(line.amountKzt),
-          totalCny: toCny(line.amountKzt * quantity)
+          totalCny: toCny(line.amountKzt * quantity),
+          policy: policyBasis(input.country, line, context.fuel)
         };
       }),
       perVehicle,
