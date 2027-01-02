@@ -584,6 +584,15 @@
     return pickMaximum(brackets, horsepower, "maxHp");
   }
 
+  function selectRecyclingPowerBand(recycling, horsepower) {
+    const powerKw = horsepower * 0.735499;
+    let index = recycling.powerMaxKw.findIndex(
+      (maxKw) => maxKw === null || powerKw <= maxKw + 0.000001
+    );
+    if (index < 0) index = recycling.powerLabels.length - 1;
+    return { index, label: recycling.powerLabels[index] };
+  }
+
   function calculateRussia(rules, context, input) {
     const profile = rules.countryProfiles.RU;
     const rubRate = currencyKzt(rules, "RUB");
@@ -610,23 +619,35 @@
 
     let recycling;
     let recyclingLabel;
+    const powerBand = selectRecyclingPowerBand(
+      profile.recyclingRub,
+      context.horsepower
+    );
     if (personalRecyclingEligible) {
       recycling = context.age.isMoreThan(3)
         ? profile.recyclingRub.personalOver3
         : profile.recyclingRub.personalUnder3;
       recyclingLabel = "个人自用优惠费率";
+    } else if (isElectric) {
+      const coefficients = context.age.isMoreThan(3)
+        ? profile.recyclingRub.electricUsedCoefficients
+        : profile.recyclingRub.electricNewCoefficients;
+      recycling = Math.round(
+        coefficients[powerBand.index] * profile.recyclingRub.base * 100
+      ) / 100;
+      recyclingLabel = `纯电/增程回收费率表：${powerBand.label}`;
     } else {
-      const bracket = pickMaximum(
-        profile.recyclingRub.commercialByCc,
-        context.engineCc || 1,
-        "maxCc"
-      );
-      recycling = context.age.isMoreThan(3)
-        ? bracket.usedValue
-        : bracket.newValue;
-      recyclingLabel = isElectric
-        ? "商业回收费表（纯电按最低排量档估算）"
-        : `商业回收费表，${bracket.label}`;
+      const bracket =
+        profile.recyclingRub.combustionByCc.find(
+          (item) => item.maxCc === null || context.engineCc <= item.maxCc
+        ) || profile.recyclingRub.combustionByCc.at(-1);
+      const coefficients = context.age.isMoreThan(3)
+        ? bracket.usedCoefficients
+        : bracket.newCoefficients;
+      recycling = Math.round(
+        coefficients[powerBand.index] * profile.recyclingRub.base * 100
+      ) / 100;
+      recyclingLabel = `${bracket.label}，${powerBand.label}`;
     }
     const recyclingKzt = recycling * rubRate;
 
@@ -748,7 +769,10 @@
   function calculateBelarus(rules, context, input) {
     const profile = rules.countryProfiles.BY;
     const bynRate = currencyKzt(rules, "BYN");
-    const customsFee = profile.customFeeByn * bynRate;
+    const customsFeeByn = input.personalUse
+      ? profile.customFeeBynPersonal
+      : profile.customFeeBynCommercial;
+    const customsFee = customsFeeByn * bynRate;
     const isElectric = context.fuel === "ev";
     const hpBracket = selectHpBracket(
       profile.exciseBynPerHp,
@@ -795,7 +819,7 @@
             key: "customsFee",
             label: "海关手续费",
             amountKzt: customsFee,
-            formula: `${formatNumber(profile.customFeeByn)} BYN`
+            formula: `${formatNumber(customsFeeByn)} BYN`
           },
           {
             key: "recycling",
@@ -878,7 +902,7 @@
         key: "customsFee",
         label: "海关手续费",
         amountKzt: customsFee,
-        formula: `${formatNumber(profile.customFeeByn)} BYN`
+        formula: `${formatNumber(customsFeeByn)} BYN`
       },
       {
         key: "recycling",
@@ -1184,7 +1208,7 @@
             ? "哈萨克斯坦乘用车消费税口径：纯电车不按排量计征"
             : "个人自用统一税率内部构成说明，不另行分项计征",
         engineExcise: "哈萨克斯坦税法典第537条——超过3,000 cc乘用车排量消费税",
-        luxuryExcise: "哈萨克斯坦2026年新税法典第536/537条——18,000 MRP奢侈消费税",
+        luxuryExcise: "哈萨克斯坦现行税法典第536/537条——18,000 MRP奢侈消费税",
         vat: "哈萨克斯坦税法典第466条、第503条——16%进口增值税",
         customsFee: "哈萨克斯坦政府2018年第171号决议——6 MRP海关手续费",
         recycling: "哈萨克斯坦生产者责任延伸车辆回收费率（Zhasyl Damu）"
@@ -1205,21 +1229,21 @@
           fuel === "ev"
             ? "欧亚经济联盟关税表第87章及俄罗斯纯电车组合申报口径"
             : "欧亚经济联盟统一关税表第87章（2026-01-22版）",
-        excise: "俄罗斯税法典第193条——2026年乘用车功率消费税",
-        vat: "俄罗斯2026年增值税规则（联邦法第425-FZ号）——22%",
-        customsFee: "俄罗斯政府第1637号决议及第1638号修订——2026年海关手续费",
-        recycling: "俄罗斯政府第1291号决议及第1713号修订——2025-12-01起回收费规则"
+        excise: "俄罗斯税法典第193条（第363-FZ号联邦法修订）——2027年乘用车功率消费税",
+        vat: "俄罗斯增值税规则（联邦法第425-FZ号）——22%",
+        customsFee: "俄罗斯政府第1637号决议及第1638号修订——现行海关手续费",
+        recycling: "俄罗斯政府第1291号决议及第1713号修订——2027年按排量与功率回收费系数"
       },
       BY: {
         aggregate: "欧亚经济委员会理事会第107号决定（附件2表2第3项）——个人自用车辆统一税率",
         duty:
           fuel === "ev"
-            ? "欧亚经济联盟关税表及白俄罗斯2026年纯电免税配额政策"
+            ? "欧亚经济联盟关税表及白俄罗斯纯电免税配额政策"
             : "欧亚经济联盟统一关税表第87章（2026-01-22版）",
         excise: "白俄罗斯税法典——按最大功率计征的乘用车消费税",
         vat: "白俄罗斯税法典——20%进口增值税及纯电配额政策",
-        customsFee: "白俄罗斯海关行政手续费口径——120 BYN",
-        recycling: "白俄罗斯第195号决议及2026-04-29起车辆回收费率"
+        customsFee: "白俄罗斯第443号总统令——个人自用120 BYN、2027年商业进口135 BYN",
+        recycling: "白俄罗斯第195号决议及现行车辆回收费率"
       },
       UZ: {
         duty:
@@ -1444,7 +1468,7 @@
     if (input.country === "BY") {
       warnings.unshift(
         hasQuota
-          ? "已按持有白俄罗斯 2026 年纯电免税配额计算：关税及配额内进口增值税为 0%；配额车辆对俄罗斯、哈萨克斯坦有转让限制。"
+          ? "已按持有白俄罗斯有效纯电免税配额计算：关税及配额内进口增值税为 0%；配额车辆对俄罗斯、哈萨克斯坦有转让限制。"
           : "已选择“没有免税配额”，白俄罗斯纯电结果按 15% 关税估算；个人纯电进口增值税按现行豁免计 0。"
       );
     }
